@@ -23,7 +23,7 @@ The folders mirror where the files live on the computer:
 | `firefox/` | your Firefox profile folder (its name is random, so it's copied by hand, see step 6) | no |
 | `packages/pacman.txt` | list of programs installed from the official Arch repos | – |
 | `packages/aur.txt` | list of programs installed from the AUR (community packages, built with `yay`) | – |
-| `vms/` | virtual machine setups, loaded with `virsh` (see step 6) | – |
+| `vms/` | virtual machine network setup, loaded with `virsh` (see step 6) | – |
 
 ### Home folder (`home/`)
 
@@ -85,11 +85,10 @@ The folders mirror where the files live on the computer:
 
 ### Virtual machines (`vms/`)
 
-Virtual machines run with QEMU/KVM, managed by libvirt (a background service that starts and stops VMs) and the **Virtual Machine Manager** app (`virt-manager`). These files are only the *descriptions* of the machines (how much memory, which disk, which networks), not the disks themselves.
+Virtual machines run with QEMU/KVM, managed by libvirt (a background service that starts and stops VMs) and the **Virtual Machine Manager** app (`virt-manager`). No VMs are stored here, only what's needed to make new ones: the packages (in `pacman.txt`), the restore steps below, and the lab network.
 
 | File | What it does |
 | --- | --- |
-| `kali.xml` | Kali Linux VM: 4 GB memory, 4 CPU cores, disk `/var/lib/libvirt/images/kali-linux-2026.3-qemu-amd64.qcow2`. Two network cards: libvirt's normal `default` network (internet access) and `lab-isolated` |
 | `lab-isolated.xml` | A private network `10.10.10.0/24` (bridge `virbr1`) with no route to the internet, for lab machines to talk to each other only. Starts automatically |
 
 ---
@@ -229,15 +228,15 @@ Needed for the login screen (ly) and the fan-sensor driver, and to see the new b
   ```
   Keep coc.nvim up to date (`:PlugUpdate coc.nvim`): old versions leave their pop-up boxes stuck on screen with newer Neovim.
 - **Claude Code:** sign in with `claude`, then reinstall the claude-hud status line plugin (`/plugin`).
-- **Virtual machines:** turn on libvirt, let your account manage VMs without sudo (log out and back in afterwards), then load the network and the VM. Copy the Kali disk image to `/var/lib/libvirt/images/` first (it isn't in the repo).
+- **Virtual machines:** turn on libvirt, let your account manage VMs without sudo (log out and back in afterwards), then turn on libvirt's normal internet-sharing network (`default`) and load the private lab network:
   ```sh
   sudo systemctl enable --now libvirtd.service
   sudo usermod -aG libvirt $USER
   virsh -c qemu:///system net-autostart default
   virsh -c qemu:///system net-define ~/dotfiles/vms/lab-isolated.xml
   virsh -c qemu:///system net-autostart lab-isolated
-  virsh -c qemu:///system define ~/dotfiles/vms/kali.xml
   ```
+  To make a VM, open Virtual Machine Manager and either install from an ISO or pick **Import existing disk image** for a ready-made disk (e.g. Kali's QEMU image from kali.org). Before finishing, tick **Customize configuration** to add a second network card on `lab-isolated` if the VM should be on the lab network.
 - Restart pieces after edits: `pkill dunst` (it restarts itself on the next notification), Super+Shift+R for the bar.
 
 ---

@@ -1,3 +1,4 @@
+7zip
 adobe-source-code-pro-fonts
 adw-gtk-theme
 alacritty
@@ -10,6 +11,8 @@ bluez-utils
 cantarell-fonts
 dhcpcd
 dkms
+dmidecode
+dnsmasq
 dolphin
 dunst
 efibootmgr
@@ -34,6 +37,7 @@ hyprpolkitagent
 iverilog
 iwd
 klayout
+libvirt
 linux
 linux-firmware
 linux-headers
@@ -55,13 +59,16 @@ python
 python-dbus
 python-gobject
 python-pip
+qemu-full
 qt6-wayland
 qt6ct
 reflector
 rofi
 rust
 slurp
+smartmontools
 spotify-launcher
+swtpm
 ttc-iosevka
 ttf-firacode-nerd
 ttf-nerd-fonts-symbols
@@ -69,6 +76,7 @@ ttf-nerd-fonts-symbols-mono
 unzip
 verilator
 vim
+virt-manager
 vlc
 waybar
 wget
@@ -119,4 +127,5 @@ xorg-xwud
 yosys
 zathura-pdf-mupdf
 zip
+zotero
 zsh

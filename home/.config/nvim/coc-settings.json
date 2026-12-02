@@ -1,4 +1,5 @@
 {
+    "inlayHint.enable": false,
     "suggest.enablePreselect": false,
     "suggest.noselect": true,
     "snippets.userSnippetsDirectory": "~/.config/nvim/snippets",

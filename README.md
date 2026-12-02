@@ -23,6 +23,7 @@ The folders mirror where the files live on the computer:
 | `firefox/` | your Firefox profile folder (its name is random, so it's copied by hand, see step 6) | no |
 | `packages/pacman.txt` | list of programs installed from the official Arch repos | – |
 | `packages/aur.txt` | list of programs installed from the AUR (community packages, built with `yay`) | – |
+| `vms/` | virtual machine setups, loaded with `virsh` (see step 6) | – |
 
 ### Home folder (`home/`)
 
@@ -82,6 +83,15 @@ The folders mirror where the files live on the computer:
 | --- | --- |
 | `grub/themes/win-tux-dualboot-fullscreen/` | The WinTux GRUB theme: two wireframe hands, Tux on the left and the Windows logo on the right. The hand for the highlighted entry lights up (one picture per entry in `icons/`); the neutral entry in the middle shows both dimmed |
 
+### Virtual machines (`vms/`)
+
+Virtual machines run with QEMU/KVM, managed by libvirt (a background service that starts and stops VMs) and the **Virtual Machine Manager** app (`virt-manager`). These files are only the *descriptions* of the machines (how much memory, which disk, which networks), not the disks themselves.
+
+| File | What it does |
+| --- | --- |
+| `kali.xml` | Kali Linux VM: 4 GB memory, 4 CPU cores, disk `/var/lib/libvirt/images/kali-linux-2026.3-qemu-amd64.qcow2`. Two network cards: libvirt's normal `default` network (internet access) and `lab-isolated` |
+| `lab-isolated.xml` | A private network `10.10.10.0/24` (bridge `virbr1`) with no route to the internet, for lab machines to talk to each other only. Starts automatically |
+
 ---
 
 ## Features
@@ -94,7 +104,7 @@ The folders mirror where the files live on the computer:
 | Super + Space | App launcher |
 | Super + S | Scratchpad terminal (a floating terminal that slides in/out) |
 | Super + C | Claude scratchpad: a floating terminal running Claude Code. It starts a **fresh conversation** whenever the window is created (first Super+C after login, or after closing it with Super+Shift+Q); older ones are still under `claude --resume`. Exiting Claude leaves a normal shell |
-| Super + P | Screenshot of a selected area (saved to `~/Pictures/captures/`) |
+| Super + P | Screenshot of a selected area (copied to the clipboard) |
 | Super + M | Lock screen |
 | Super + Shift + Q | Close window |
 | Super + Shift + E | Log out |
@@ -219,10 +229,19 @@ Needed for the login screen (ly) and the fan-sensor driver, and to see the new b
   ```
   Keep coc.nvim up to date (`:PlugUpdate coc.nvim`): old versions leave their pop-up boxes stuck on screen with newer Neovim.
 - **Claude Code:** sign in with `claude`, then reinstall the claude-hud status line plugin (`/plugin`).
+- **Virtual machines:** turn on libvirt, let your account manage VMs without sudo (log out and back in afterwards), then load the network and the VM. Copy the Kali disk image to `/var/lib/libvirt/images/` first (it isn't in the repo).
+  ```sh
+  sudo systemctl enable --now libvirtd.service
+  sudo usermod -aG libvirt $USER
+  virsh -c qemu:///system net-autostart default
+  virsh -c qemu:///system net-define ~/dotfiles/vms/lab-isolated.xml
+  virsh -c qemu:///system net-autostart lab-isolated
+  virsh -c qemu:///system define ~/dotfiles/vms/kali.xml
+  ```
 - Restart pieces after edits: `pkill dunst` (it restarts itself on the next notification), Super+Shift+R for the bar.
 
 ---
 
 ## Not included (on purpose)
 
-Passwords, tokens and login data (`~/.claude.json`, keyrings, browser profiles apart from the three Firefox style files), app caches, the Spicetify backup of Spotify's original files, and the unused rofi theme pack.
+Passwords, tokens and login data (`~/.claude.json`, keyrings, browser profiles apart from the three Firefox style files), app caches, virtual machine disk images (too big), the Spicetify backup of Spotify's original files, and the unused rofi theme pack.

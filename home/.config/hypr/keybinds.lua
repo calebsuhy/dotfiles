@@ -18,7 +18,7 @@ hl.bind("SUPER + C",
 -- Take a screenshot with selection
 -- (sxhkdrc also had Super+P as "pseudo tiled" below; this one is kept)
 hl.bind("SUPER + P",
-    hl.dsp.exec_cmd("flameshot gui -p ~/Pictures/captures/"))
+    hl.dsp.exec_cmd("flameshot gui -c"))
 
 -- --- HYPRLAND --- --
 -- Reload the configuration (was: make sxhkd reload its configuration files)

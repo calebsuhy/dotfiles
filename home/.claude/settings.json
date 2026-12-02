@@ -2,35 +2,6 @@
   "permissions": {
     "defaultMode": "bypassPermissions"
   },
-  "extraKnownMarketplaces": {
-    "claude-hud": {
-      "source": {
-        "source": "github",
-        "repo": "jarrodwatts/claude-hud"
-      }
-    }
-  },
-  "effortLevel": "high",
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "high"
-    }
-  },
-  "tui": "fullscreen",
-  "voice": {
-    "enabled": true,
-    "mode": "tap"
-  },
-  "skipDangerousModePermissionPrompt": true,
-  "theme": "dark",
-  "voiceEnabled": true,
-  "enabledPlugins": {
-    "claude-hud@claude-hud": true
-  },
-  "statusLine": {
-    "type": "command",
-    "command": "'/usr/bin/node' '/home/casu/.claude/plugins/claude-hud/statusline.mjs'"
-  },
   "hooks": {
     "Stop": [
       {
@@ -54,5 +25,36 @@
         ]
       }
     ]
-  }
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "'/usr/bin/node' '/home/casu/.claude/plugins/claude-hud/statusline.mjs'"
+  },
+  "enabledPlugins": {
+    "claude-hud@claude-hud": true
+  },
+  "extraKnownMarketplaces": {
+    "claude-hud": {
+      "source": {
+        "source": "github",
+        "repo": "jarrodwatts/claude-hud"
+      }
+    }
+  },
+  "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high",
+      "autoCompactWindow": "auto"
+    }
+  },
+  "tui": "fullscreen",
+  "voice": {
+    "enabled": true,
+    "mode": "tap"
+  },
+  "skipDangerousModePermissionPrompt": true,
+  "theme": "dark",
+  "switchModelsOnFlag": false,
+  "voiceEnabled": true
 }

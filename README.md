@@ -227,7 +227,12 @@ Needed for the login screen (ly) and the fan-sensor driver, and to see the new b
   nvim +'CocInstall -sync coc-clangd coc-pyright coc-snippets' +qa
   ```
   Keep coc.nvim up to date (`:PlugUpdate coc.nvim`): old versions leave their pop-up boxes stuck on screen with newer Neovim.
-- **Claude Code:** sign in with `claude`, then reinstall the claude-hud status line plugin (`/plugin`).
+- **Claude Code:** sign in with `claude`, then reinstall the claude-hud status line plugin (`/plugin`). Bring back Claude's memory notes (private repo):
+  ```sh
+  git clone https://github.com/calebsuhy/claude-memory.git ~/.claude/projects/-home-casu/memory
+  ```
+- **Your code** (private repo): `gh auth login`, then `git clone https://github.com/calebsuhy/code.git ~/code`.
+- **LaTeX:** TeX Live was installed by hand into `/usr/local/texlive/<year>` (not a pacman package) and `.zshrc` adds `/usr/local/texlive/2024/bin/x86_64-linux` to the PATH. Install it again with the installer from tug.org/texlive (`sudo perl install-tl`), then change the year in those three `.zshrc` lines to match.
 - **Virtual machines:** turn on libvirt, let your account manage VMs without sudo (log out and back in afterwards), then turn on libvirt's normal internet-sharing network (`default`) and load the private lab network:
   ```sh
   sudo systemctl enable --now libvirtd.service

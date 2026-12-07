@@ -176,7 +176,7 @@
     // live download / upload rates on the wifi connection, behind one icon
     // (hidden when offline)
     "network#netspeed": {
-        "interface": "wlan0",
+        "interface": "wl*",
         "interval": 1,
         "format": "<span font='FiraCode Nerd Font Mono 27px' rise='-3072'>󰓅</span> ↓{bandwidthDownBytes} ↑{bandwidthUpBytes}",
         "format-disconnected": "",

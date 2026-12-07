@@ -1,5 +1,3 @@
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-
 HISTFILE=~/.zsh_history
 HISTSIZE=1000
 SAVEHIST=1000
@@ -10,6 +8,11 @@ zstyle :compinstall filename '/home/casu/.zprofile'
 autoload -Uz compinit
 compinit
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+
+# fzf shortcuts from Arch's fzf package: Ctrl+R searches command history,
+# Ctrl+T picks files, Alt+C jumps into a folder, ** then Tab completes with fzf
+[ -f /usr/share/fzf/key-bindings.zsh ] && source /usr/share/fzf/key-bindings.zsh
+[ -f /usr/share/fzf/completion.zsh ] && source /usr/share/fzf/completion.zsh
 
 fpath+=($HOME/.zsh/pure)
 autoload -U promptinit; promptinit

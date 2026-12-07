@@ -52,7 +52,7 @@ The folders mirror where the files live on the computer:
 | `.config/nvim/` | Neovim (vim-plug + coc.nvim completion). Also ngspice support: `.cir`/`.ckt` files open as SPICE, extra highlighting in `after/syntax/spice.vim`, and about 40 netlist templates in `snippets/spice.snippets` (Tab picks from the menu, Enter (or Ctrl+Y) accepts, Tab jumps between fields, even when the word menu pops up while typing in one; highlight a menu item first with Ctrl+N or Down to pick from it) |
 | `.config/flameshot/` | Screenshot tool settings |
 | `.config/mimeapps.list` | Which app opens which file type |
-| `.claude/` | Claude Code: global instructions, settings, and the desktop notification hook |
+| `.claude/` | Claude Code: global instructions, settings, the desktop notification hook, and the claude-hud status line settings (weekly usage always shown) |
 | `.zshrc` | Shell |
 | `Pictures/wallpaper.jpg` | Wallpaper |
 
@@ -193,8 +193,8 @@ It asks for your sudo password once and then runs straight through. It stops at 
 2. switches on pacman's colour / ILoveCandy / verbose lists and makepkg's `!debug` (edited in place, so newer Arch versions of those files are kept)
 3. picks the fastest mirrors with Reflector
 4. installs `packages/pacman.txt`, then builds `yay` and installs `packages/aur.txt`
-5. installs the npm extras: the `pure` shell prompt and `svlangserver` (SystemVerilog in Neovim)
-6. copies `home/` into your home folder, adds zsh-autosuggestions, makes zsh your shell, rebuilds the font cache, sets the GTK font
+5. installs the npm extra `svlangserver` (SystemVerilog in Neovim)
+6. copies `home/` into your home folder, adds zsh-autosuggestions and the `pure` prompt, makes zsh your shell, rebuilds the font cache, sets the GTK font and dark mode
 7. copies `etc/` into `/etc` (owned by root), tags the UEFI-settings boot entry, copies the WinTux theme and rebuilds the boot menu (checks Windows was found)
 8. turns on ly (tty2), NetworkManager, Bluetooth, SSD trim, weekly Reflector and libvirt
 9. adds you to `libvirt`, sets the `default` and `lab-isolated` VM networks to start at boot

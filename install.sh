@@ -108,12 +108,13 @@ yay -S --needed --noconfirm --removemake \
 ok "AUR packages installed"
 
 # ---------- 6. npm extras -----------------------------------------------------
-# Not pacman packages: the "pure" shell prompt and the SystemVerilog language
-# server that Neovim's coc uses.
+# Not a pacman package: the SystemVerilog language server that Neovim's coc
+# uses. (The "pure" shell prompt is downloaded in step 7, next to
+# zsh-autosuggestions, because .zshrc loads it from ~/.zsh/pure.)
 
 step "Shell prompt and language server (npm)"
 
-for pkg in pure-prompt @imc-trading/svlangserver; do
+for pkg in @imc-trading/svlangserver; do
   if npm ls -g --depth=0 "$pkg" >/dev/null 2>&1; then
     ok "$pkg already there"
   else
@@ -139,6 +140,11 @@ if [[ ! -d "$HOME/.zsh/zsh-autosuggestions" ]]; then
 fi
 ok "zsh-autosuggestions in place"
 
+if [[ ! -d "$HOME/.zsh/pure" ]]; then
+  git clone --depth 1 https://github.com/sindresorhus/pure "$HOME/.zsh/pure"
+fi
+ok "pure prompt in place"
+
 if [[ "$(getent passwd "$USER" | cut -d: -f7)" != /usr/bin/zsh ]]; then
   sudo chsh -s /usr/bin/zsh "$USER"
   ok "login shell changed to zsh"
@@ -147,14 +153,17 @@ fi
 fc-cache -f >/dev/null
 ok "font cache rebuilt"
 
-# GTK interface font lives in a settings database, not a file. It needs the
-# per-user message bus, which a text-console login normally has.
+# GTK interface font and dark mode live in a settings database, not a file. It
+# needs the per-user message bus, which a text-console login normally has.
+# Dark mode matters for Firefox: it follows this setting, and without it its
+# text stays dark on the dark theme in firefox/.
 if gsettings set org.gnome.desktop.interface font-name 'Iosevka 11' 2>/dev/null \
    && gsettings set org.gnome.desktop.interface document-font-name 'Iosevka 11' \
-   && gsettings set org.gnome.desktop.interface monospace-font-name 'Iosevka 11'; then
-  ok "GTK fonts set to Iosevka 11"
+   && gsettings set org.gnome.desktop.interface monospace-font-name 'Iosevka 11' \
+   && gsettings set org.gnome.desktop.interface color-scheme prefer-dark; then
+  ok "GTK fonts set to Iosevka 11, dark mode on"
 else
-  later "GTK fonts not set yet: run this script again after logging in to Hyprland"
+  later "GTK fonts and dark mode not set yet: run this script again after logging in to Hyprland"
 fi
 
 # ---------- 8. system files and the boot menu --------------------------------

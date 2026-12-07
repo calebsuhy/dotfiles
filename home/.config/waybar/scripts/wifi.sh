@@ -9,8 +9,11 @@
 # Both refresh every 2 seconds. The drawer starts closed whenever the bar
 # (re)starts.
 while :; do
-    if [ "$(cat /sys/class/net/wlan0/operstate)" = up ]; then
-        icon="" name=$(nmcli -t -g GENERAL.CONNECTION dev show wlan0)
+    # the Wi-Fi card's name (wlp7s0, or wlan0 when iwd is installed), asked
+    # of NetworkManager each time so a renamed card is still found
+    dev=$(nmcli -t -f DEVICE,TYPE device 2>/dev/null | awk -F: '$2 == "wifi" { print $1; exit }')
+    if [ -n "$dev" ] && [ "$(cat "/sys/class/net/$dev/operstate" 2>/dev/null)" = up ]; then
+        icon="" name=$(nmcli -t -g GENERAL.CONNECTION dev show "$dev")
     else
         # not connected: just the crossed-out icon; the slide-out says why,
         # and clicking it still opens the menu to connect

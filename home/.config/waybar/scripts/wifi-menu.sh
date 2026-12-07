@@ -11,6 +11,8 @@
 # went. Esc, "Close" or a click outside closes.
 theme=~/.config/rofi/launchers/type-1/style-6.rasi
 tab=$(printf '\t')
+# the Wi-Fi card's name (wlp7s0, or wlan0 when iwd is installed)
+dev=$(nmcli -t -f DEVICE,TYPE device 2>/dev/null | awk -F: '$2 == "wifi" { print $1; exit }')
 
 # Icons, written as byte codes (the icon font's own symbols get lost by some
 # editors): Wi-Fi, Wi-Fi off, signal bars 1-4, radio off, lock
@@ -158,7 +160,7 @@ connect() {
             exit
         fi
     fi
-    if [ "$(nmcli -t -g GENERAL.CONNECTION dev show wlan0)" ]; then
+    if [ "$(nmcli -t -g GENERAL.CONNECTION dev show "$dev")" ]; then
         notify "Connected to $ssid"
     else
         notify -u critical "Couldn't connect to $ssid"
@@ -209,7 +211,7 @@ count=$(printf '%s' "$rows" | grep -c .)
 lines=$((count + 1)); [ "$lines" -gt 10 ] && lines=10
 
 # Title: the network you're on
-current=$(nmcli -t -g GENERAL.CONNECTION dev show wlan0 2>/dev/null)
+current=$(nmcli -t -g GENERAL.CONNECTION dev show "$dev" 2>/dev/null)
 if [ -n "$current" ]; then
     heading=$(title "$i_wifi" "$(escape "$current")")
 elif [ "$radio" = enabled ]; then
@@ -238,7 +240,7 @@ security=$(printf '%s' "$line" | cut -f3)
 ssid=$(printf '%s' "$line" | cut -f4-)
 if [ "$in_use" = "*" ]; then
     confirm "$i_wifi_off" "Disconnect from $(escape "$ssid")?" Disconnect &&
-        nmcli dev disconnect wlan0 >/dev/null 2>&1 &&
+        nmcli dev disconnect "$dev" >/dev/null 2>&1 &&
         notify "Disconnected from $ssid"
 else
     connect "$ssid" "$security"

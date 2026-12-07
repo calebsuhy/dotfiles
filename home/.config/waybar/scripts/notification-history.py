@@ -59,12 +59,18 @@ POSITION = ("window { location: south east; anchor: south east;"
 def footer(empty):
     """Theme for the footer, like the updates menu: a faint divider, then
     "⏎ Clear all · Esc Close" as two clickable halves with the dot exactly in
-    the middle. With nothing to clear it only offers Close."""
+    the middle. With nothing to clear it only offers Close.
+    The empty menu also leaves out the (empty) list: rofi 2.1.2 crashes when a
+    button is clicked while a list with no rows is on screen (it reads row 0,
+    which doesn't exist); with no list at all it skips that step. The
+    footer's top margin then stands in for the gap the list used to leave."""
     buttons = '"button-close"' if empty else '"button-clear", "textbox-dot", "button-close"'
-    return (' mainbox { children: [ "inputbar", "message", "listview", "footer" ]; }'
+    parts = '"inputbar", "message", "footer"' if empty else '"inputbar", "message", "listview", "footer"'
+    return (f' mainbox {{ children: [ {parts} ]; }}'
             " footer { orientation: horizontal; expand: false; spacing: 0px;"
             " padding: 10px 0px 0px; background-color: transparent;"
             " border: 1px 0px 0px; border-color: #3A3A4A;"
+            f" margin: {8 if empty else 0}px 0px 0px;"
             f" children: [ {buttons} ]; }}"
             " button-clear, textbox-dot, button-close {"
             " expand: true; horizontal-align: 0.5; padding: 4px 6px; markup: true;"

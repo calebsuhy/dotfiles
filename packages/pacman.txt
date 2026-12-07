@@ -36,7 +36,6 @@ hyprlock
 hyprpaper
 hyprpolkitagent
 iverilog
-iwd
 klayout
 libvirt
 linux

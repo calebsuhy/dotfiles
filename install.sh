@@ -170,8 +170,8 @@ fi
 
 step "System files and the WinTux boot menu"
 
-# Everything in etc/ except the four files edited in place (steps 2 and below).
-skip='^(pacman\.conf|makepkg\.conf|grub\.d/10_linux|grub\.d/30_uefi-firmware)$'
+# Everything in etc/ except the three files edited in place (steps 2 and below).
+skip='^(pacman\.conf|makepkg\.conf|grub\.d/30_uefi-firmware)$'
 while IFS= read -r -d '' f; do
   rel="${f#"$DOT/etc/"}"
   [[ "$rel" =~ $skip ]] && continue
@@ -194,6 +194,18 @@ fi
 sudo mkdir -p /boot/grub/themes
 sudo cp -r "$DOT/boot/grub/themes/." /boot/grub/themes/
 ok "WinTux theme copied"
+
+# Left/Right arrow keys move between the hands: a GRUB menu module (normal.mod)
+# built with boot/grub/menu-left-right.patch. It only fits the GRUB it was
+# built for, so it is copied only if it links to GRUB exactly like the stock one.
+links() { nm -u "$1" | sort; nm -g --defined-only "$1" | awk '{print $3}' | sort; }
+mod="$DOT/boot/grub/x86_64-efi/normal.mod"
+if cmp -s <(links "$mod") <(links /usr/lib/grub/x86_64-efi/normal.mod); then
+  sudo cp "$mod" /boot/grub/x86_64-efi/normal.mod
+  ok "boot menu Left/Right arrow keys set"
+else
+  later "Boot menu Left/Right keys not set (GRUB is newer than the saved module): run bash $DOT/boot/grub/build-normal-mod.sh, then the sudo cp line it prints"
+fi
 
 sudo grub-mkconfig -o /boot/grub/grub.cfg
 if sudo grep -qi windows /boot/grub/grub.cfg; then

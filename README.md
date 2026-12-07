@@ -20,7 +20,7 @@ The folders mirror where the files live on the computer:
 | `install.sh` | sets everything up on a fresh Arch install (see "Restoring" below) | asks once |
 | `home/` | your home folder (`~`) | no |
 | `etc/` | `/etc` (system-wide settings) | yes |
-| `boot/` | `/boot` (the GRUB boot menu theme) | yes |
+| `boot/` | `/boot` (the GRUB boot menu theme and arrow-key fix) | yes |
 | `firefox/` | your Firefox profile folder (copied by `install.sh` once Firefox has made the folder) | no |
 | `packages/pacman.txt` | list of programs installed from the official Arch repos | – |
 | `packages/aur.txt` | list of programs installed from the AUR (community packages, built with `yay`) | – |
@@ -69,7 +69,7 @@ The folders mirror where the files live on the computer:
 | `modprobe.d/rtw89.conf` | Turns off power saving on the Realtek RTL8852CE Wi-Fi card (driver `rtw89`). Without it the card's firmware crashes when waking up and Wi-Fi drops (`SER catches error`, `failed to leave lps state` in `journalctl -k`). Takes effect after a reboot |
 | `default/grub` | GRUB boot menu settings: uses the WinTux theme, 2560×1440, 30-second countdown, starts on the neutral entry, looks for Windows (os-prober), and the `nvidia_drm.modeset=1` boot option |
 | `grub.d/09_wintux_menu` | Lays the boot menu out left to right (Advanced Linux, Linux, neutral, Windows, UEFI settings) so the arrow keys move between the two hands. It switches off the stock `10_linux` and prints its entries itself, in that order |
-| `grub.d/10_linux`, `grub.d/30_uefi-firmware` | *(reference copies, not copied over)* The stock GRUB scripts with one small edit each (`--class gnu-linux-adv` / `--class efi`), which tells the theme which picture to show for "Advanced options" and "UEFI settings". `install.sh` adds the `--class efi` tag to the new machine's own `30_uefi-firmware`; `09_wintux_menu` tags "Advanced options" by itself |
+| `grub.d/30_uefi-firmware` | *(reference copy, not copied over)* The stock GRUB script with one small edit (`--class efi`), which tells the theme which picture to show for "UEFI settings". `install.sh` adds the same tag to the new machine's own `30_uefi-firmware`; `09_wintux_menu` tags "Advanced options" by itself |
 
 ### Firefox (`firefox/`)
 
@@ -84,6 +84,9 @@ The folders mirror where the files live on the computer:
 | File | What it does |
 | --- | --- |
 | `grub/themes/win-tux-dualboot-fullscreen/` | The WinTux GRUB theme: two wireframe hands, Tux on the left and the Windows logo on the right. The hand for the highlighted entry lights up (one picture per entry in `icons/`); the neutral entry in the middle shows both dimmed |
+| `grub/x86_64-efi/normal.mod` | GRUB's menu module with one change, so **Left/Right** move between the hands (stock GRUB only moves with Up/Down, and Right boots the highlighted entry). Up/Down still work; only Enter boots. `install.sh` copies it to `/boot/grub/x86_64-efi/` if it fits the installed GRUB |
+| `grub/menu-left-right.patch` | The change itself (three lines in GRUB's `grub-core/normal/menu.c`) |
+| `grub/build-normal-mod.sh` | Rebuilds `normal.mod` for whatever GRUB is installed now (downloads Arch's source, applies the patch, checks it fits, saves it here). Needed only when a newer GRUB has been put on the boot partition with `grub-install`, which also puts the stock menu module back. A plain `pacman -Syu` doesn't touch the boot partition, so it keeps working |
 
 ### Virtual machines (`vms/`)
 
@@ -145,7 +148,7 @@ Caps Lock acts as Escape. Key repeat: 175 ms delay, 60 per second.
 - Notifications (dunst) appear bottom-right; left-click = open, middle = dismiss, right = dismiss all.
 - Claude Code pops up a desktop notification when it finishes or needs you, but **only when its window isn't focused** (`.claude/hooks/desktop-notify.py`). Clicking the notification, or its entry in the bell list after it has timed out, takes you back to that session (the Claude scratchpad slides in, or its terminal gets focused).
 - Clicking an app's notification (Claude Desktop, Discord, ...) can bring that app's window to the front (`focus_on_activate` in `hyprland.lua`).
-- The GRUB boot menu is the WinTux theme: pick Linux or Windows by moving left or right between two hands. It starts on the neutral entry in the middle; if the 30-second countdown runs out there, Linux boots.
+- The GRUB boot menu is the WinTux theme: pick Linux or Windows with the Left/Right arrow keys, moving between two hands. It starts on the neutral entry in the middle; if the 30-second countdown runs out there, Linux boots.
 - Spotify, Discord (Vesktop), Dolphin and other Qt/KDE apps, the lock screen and the login screen all use the same Casu colours.
 
 ---

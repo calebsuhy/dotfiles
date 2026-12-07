@@ -9,6 +9,7 @@ base-devel
 bluez
 bluez-utils
 cantarell-fonts
+clang
 dhcpcd
 dkms
 dmidecode
@@ -69,6 +70,12 @@ slurp
 smartmontools
 spotify-launcher
 swtpm
+texlive-basic
+texlive-binextra
+texlive-fontsrecommended
+texlive-latex
+texlive-latexextra
+texlive-latexrecommended
 ttc-iosevka
 ttf-firacode-nerd
 ttf-nerd-fonts-symbols

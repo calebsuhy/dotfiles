@@ -17,13 +17,14 @@ The folders mirror where the files live on the computer:
 
 | Folder | Goes to | Needs sudo |
 | --- | --- | --- |
+| `install.sh` | sets everything up on a fresh Arch install (see "Restoring" below) | asks once |
 | `home/` | your home folder (`~`) | no |
 | `etc/` | `/etc` (system-wide settings) | yes |
 | `boot/` | `/boot` (the GRUB boot menu theme) | yes |
-| `firefox/` | your Firefox profile folder (its name is random, so it's copied by hand, see step 6) | no |
+| `firefox/` | your Firefox profile folder (copied by `install.sh` once Firefox has made the folder) | no |
 | `packages/pacman.txt` | list of programs installed from the official Arch repos | – |
 | `packages/aur.txt` | list of programs installed from the AUR (community packages, built with `yay`) | – |
-| `vms/` | virtual machine network setup, loaded with `virsh` (see step 6) | – |
+| `vms/` | virtual machine network setup, loaded by `install.sh` | – |
 
 ### Home folder (`home/`)
 
@@ -61,13 +62,13 @@ The folders mirror where the files live on the computer:
 | --- | --- |
 | `ly/config.ini` | ly, the text-mode login screen (colours, big clock) |
 | `pam.d/ly` | Unlocks the GNOME keyring automatically when you log in (saved Wi-Fi/app passwords) |
-| `pacman.conf` | Coloured pacman output, `ILoveCandy`, 5 parallel downloads, verbose package lists |
+| `pacman.conf` | *(reference copy: `install.sh` makes these edits in place)* Coloured pacman output, `ILoveCandy`, 5 parallel downloads, verbose package lists |
 | `xdg/reflector/reflector.conf` | Reflector settings: every week it rebuilds `/etc/pacman.d/mirrorlist` with the 10 fastest of the 20 most up-to-date US download servers (HTTPS only), so updates stay fast |
-| `makepkg.conf` | `!debug` in OPTIONS so AUR builds don't make extra `-debug` packages |
+| `makepkg.conf` | *(reference copy, edited in place)* `!debug` in OPTIONS so AUR builds don't make extra `-debug` packages |
 | `modules-load.d/it87.conf` + `modprobe.d/it87.conf` | Loads the motherboard's fan-sensor driver (it87) so the bar can show CPU fan speed |
 | `default/grub` | GRUB boot menu settings: uses the WinTux theme, 2560×1440, 30-second countdown, starts on the neutral entry, looks for Windows (os-prober), and the `nvidia_drm.modeset=1` boot option |
 | `grub.d/09_wintux_menu` | Lays the boot menu out left to right (Advanced Linux, Linux, neutral, Windows, UEFI settings) so the arrow keys move between the two hands. It switches off the stock `10_linux` and prints its entries itself, in that order |
-| `grub.d/10_linux`, `grub.d/30_uefi-firmware` | The stock GRUB scripts with one small edit each (`--class gnu-linux-adv` / `--class efi`), which tells the theme which picture to show for "Advanced options" and "UEFI settings" |
+| `grub.d/10_linux`, `grub.d/30_uefi-firmware` | *(reference copies, not copied over)* The stock GRUB scripts with one small edit each (`--class gnu-linux-adv` / `--class efi`), which tells the theme which picture to show for "Advanced options" and "UEFI settings". `install.sh` adds the `--class efi` tag to the new machine's own `30_uefi-firmware`; `09_wintux_menu` tags "Advanced options" by itself |
 
 ### Firefox (`firefox/`)
 
@@ -85,7 +86,7 @@ The folders mirror where the files live on the computer:
 
 ### Virtual machines (`vms/`)
 
-Virtual machines run with QEMU/KVM, managed by libvirt (a background service that starts and stops VMs) and the **Virtual Machine Manager** app (`virt-manager`). No VMs are stored here, only what's needed to make new ones: the packages (in `pacman.txt`), the restore steps below, and the lab network.
+Virtual machines run with QEMU/KVM, managed by libvirt (a background service that starts and stops VMs) and the **Virtual Machine Manager** app (`virt-manager`). No VMs are stored here, only what's needed to make new ones: the packages (in `pacman.txt`), the setup in `install.sh`, and the lab network.
 
 | File | What it does |
 | --- | --- |
@@ -150,99 +151,71 @@ Caps Lock acts as Escape. Key repeat: 175 ms delay, 60 per second.
 
 ## Restoring on a fresh Arch install
 
-### 1. Base packages
+### Disk layout (1 TB SSD, Windows + Arch)
+
+Unplug the 3.6 TB "Poker" drive first so nothing lands on it by mistake.
+
+| # | Partition | Size | Made by |
+| --- | --- | --- | --- |
+| 1 | EFI boot partition (FAT32, mounted at `/boot`) | 1 GiB | you, from the Arch USB, **before** installing Windows, so Windows reuses it |
+| 2 | Microsoft reserved | 16 MiB | Windows setup |
+| 3 | Windows | 500 GiB | Windows setup (type `512000` MB) |
+| 4 | Windows recovery | ~1 GiB | Windows setup |
+| 5 | Linux swap | 8 GiB | you |
+| 6 | Arch root `/` (ext4) | 120 GiB | you |
+| 7 | Arch home `/home` (ext4) | the rest (~300 GiB) | you |
+
+Install Windows first, then Arch. In Windows, turn off Fast Startup (it leaves the disk half-locked for Linux).
+
+### Before you run the script (your normal Arch Wiki install)
+
+The script takes over once the base system boots on its own. By then you should have:
+
+- partitions made and mounted as above, `fstab` generated (`genfstab -U`)
+- time zone, locale and hostname set
+- your user created and in `wheel`, with `%wheel ALL=(ALL:ALL) ALL` enabled in `visudo`
+- GRUB installed: `grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=GRUB` (the script adds the theme and builds the menu)
+- `networkmanager` in your `pacstrap` line and `NetworkManager.service` enabled, so you're online after the reboot
+- `git` installed
+- rebooted into the new system and logged in as your user at the text console
+
+### Run the script
 
 ```sh
 git clone https://github.com/calebsuhy/dotfiles.git ~/dotfiles
-sudo pacman -S --needed - < ~/dotfiles/packages/pacman.txt
+~/dotfiles/install.sh
 ```
 
-`pacman.txt` includes machine-specific bits (`nvidia-open`, `amd-ucode`, `grub`); drop any that don't fit the new machine.
+It asks for your sudo password once and then runs straight through. It stops at the first real error and names the step; fix it and run it again (finished steps are skipped or redone harmlessly). In order, it:
 
-### 2. AUR packages (via yay)
+1. checks `/boot` is the EFI partition, GRUB is installed and you're online
+2. switches on pacman's colour / ILoveCandy / verbose lists and makepkg's `!debug` (edited in place, so newer Arch versions of those files are kept)
+3. picks the fastest mirrors with Reflector
+4. installs `packages/pacman.txt`, then builds `yay` and installs `packages/aur.txt`
+5. installs the npm extras: the `pure` shell prompt and `svlangserver` (SystemVerilog in Neovim)
+6. copies `home/` into your home folder, adds zsh-autosuggestions, makes zsh your shell, rebuilds the font cache, sets the GTK font
+7. copies `etc/` into `/etc` (owned by root), tags the UEFI-settings boot entry, copies the WinTux theme and rebuilds the boot menu (checks Windows was found)
+8. turns on ly (tty2), NetworkManager, Bluetooth, SSD trim, weekly Reflector and libvirt
+9. adds you to `libvirt`, sets the `default` and `lab-isolated` VM networks to start at boot
+10. sets the Blue Yeti's hardware volume to full and saves it
+11. installs the Neovim plugins and coc extensions
+12. if possible yet: Firefox colours, Spotify theme, and your private repos (next section)
 
-```sh
-git clone https://aur.archlinux.org/yay-bin.git /tmp/yay-bin
-makepkg -si -D /tmp/yay-bin
-yay -S --needed - < ~/dotfiles/packages/aur.txt
-```
+It finishes with a list of anything still to do. Then reboot; at the ly login screen pick **Hyprland** (the plain one, not "uwsm").
 
-### 3. Copy your own config files
+### After the first login
 
-```sh
-cp -a ~/dotfiles/home/. ~/
-```
+1. Open **Firefox** once and close it. Open **Spotify** once and close it. Sign in to GitHub: `gh auth login`.
+2. Run `~/dotfiles/install.sh` again. This time it also copies the Firefox colours, applies the Spotify theme, and clones `~/code` and Claude's memory notes (both private repos).
+3. **Claude Code:** sign in with `claude`, then reinstall the claude-hud status line plugin (`/plugin`).
+4. **Keyring:** the first time an app wants to save a password, create a keyring named **login** with the **same password as your user account**. That's what makes it unlock on login. (If you later change your login password with `passwd`, the keyring won't follow.)
 
-This overwrites existing files of the same name. Shell extras that aren't in the repo:
+Notes:
 
-```sh
-git clone https://github.com/zsh-users/zsh-autosuggestions ~/.zsh/zsh-autosuggestions
-chsh -s /usr/bin/zsh
-```
-
-### 4. System files (needs sudo)
-
-Compare before overwriting, since a newer Arch may ship newer versions of some of these files: especially `pacman.conf`, `makepkg.conf`, and the two edited GRUB scripts `grub.d/10_linux` and `grub.d/30_uefi-firmware`. If GRUB has changed those two, keep the new machine's copies (delete them from `~/dotfiles/etc/grub.d/` before copying) and just redo the one-word edit in each: add `--class gnu-linux-adv` to the "Advanced options" `submenu` line in `10_linux`, and `--class efi` to the `menuentry` line in `30_uefi-firmware`. Also check `GRUB_CMDLINE_LINUX_DEFAULT` in `etc/default/grub` still suits the machine (`nvidia_drm.modeset=1` is for an Nvidia card).
-
-```sh
-sudo diff /etc/pacman.conf ~/dotfiles/etc/pacman.conf
-sudo diff /etc/grub.d/10_linux ~/dotfiles/etc/grub.d/10_linux
-sudo diff /etc/grub.d/30_uefi-firmware ~/dotfiles/etc/grub.d/30_uefi-firmware
-sudo cp -r --preserve=mode,timestamps ~/dotfiles/etc/. /etc/
-sudo cp -r --preserve=mode,timestamps ~/dotfiles/boot/grub/themes/. /boot/grub/themes/
-sudo grub-mkconfig -o /boot/grub/grub.cfg   # rebuild the boot menu so it uses the theme
-sudo systemctl disable getty@tty2.service   # ly takes over the second text console
-sudo systemctl enable ly@tty2.service NetworkManager.service bluetooth.service fstrim.timer reflector.timer
-sudo systemctl start reflector.service   # pick the fastest download servers now (takes about 30 seconds)
-```
-
-The copies keep their permissions and dates but **not** their owner, so they end up owned by root like the rest of `/etc` and `/boot`. (`cp -a` would copy the owner too, and since the repo's files belong to your user account, that would let your normal account edit system files like `pam.d/ly` without sudo.)
-
-A `grub` package update replaces `10_linux` and `30_uefi-firmware` with fresh copies. `09_wintux_menu` copes with that by itself (it re-tags "Advanced options" and switches `10_linux` off again every time the menu is rebuilt), but the UEFI settings entry loses its picture until the `--class efi` edit is redone.
-
-### 5. Reboot
-
-Needed for the login screen (ly) and the fan-sensor driver, and to see the new boot menu. At the ly login screen pick **Hyprland** (the plain one, not "uwsm").
-
-### 6. After the first login
-
-- **Keyring:** the first time an app wants to save a password, create a keyring named **login** with the **same password as your user account**. That's what makes it unlock on login. (If you later change your login password with `passwd`, the keyring won't follow.)
-- **Firefox colours:** open Firefox once and close it, so it makes its profile folder. Find that folder under "Root Directory" in `about:profiles`, then `cp -a ~/dotfiles/firefox/. <that folder>/` and start Firefox again.
-- **Spotify theme:** open Spotify once and close it, then run `spicetify backup apply`.
-- **Blue Yeti volume:** with WirePlumber doing the volume in software, set the Yeti's own hardware volume to full once and save it:
-  ```sh
-  amixer -c 0 sset Speaker 100%   # check the card number with: aplay -l
-  sudo alsactl store
-  ```
-- **Fonts:** run `fc-cache -f` so the hand-installed fonts are picked up, then set the GTK interface font (it's stored in a settings database, not a file):
-  ```sh
-  gsettings set org.gnome.desktop.interface font-name 'Iosevka 11'
-  gsettings set org.gnome.desktop.interface document-font-name 'Iosevka 11'
-  gsettings set org.gnome.desktop.interface monospace-font-name 'Iosevka 11'
-  ```
-- **Neovim plugins:** install vim-plug (the plugin manager), then let it fetch the plugins and add coc's language extensions:
-  ```sh
-  curl -fLo ~/.local/share/nvim/site/autoload/plug.vim --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-  nvim +PlugInstall +qa
-  nvim +'CocInstall -sync coc-clangd coc-pyright coc-snippets' +qa
-  ```
-  Keep coc.nvim up to date (`:PlugUpdate coc.nvim`): old versions leave their pop-up boxes stuck on screen with newer Neovim.
-- **Claude Code:** sign in with `claude`, then reinstall the claude-hud status line plugin (`/plugin`). Bring back Claude's memory notes (private repo, so sign in to GitHub first):
-  ```sh
-  gh auth login && gh auth setup-git
-  git clone https://github.com/calebsuhy/claude-memory.git ~/.claude/projects/-home-casu/memory
-  ```
-- **Your code** (private repo): `git clone https://github.com/calebsuhy/code.git ~/code`.
-- **LaTeX:** TeX Live was installed by hand into `/usr/local/texlive/<year>` (not a pacman package) and `.zshrc` adds `/usr/local/texlive/2024/bin/x86_64-linux` to the PATH. Install it again with the installer from tug.org/texlive (`sudo perl install-tl`), then change the year in those three `.zshrc` lines to match.
-- **Virtual machines:** turn on libvirt, let your account manage VMs without sudo (log out and back in afterwards), then turn on libvirt's normal internet-sharing network (`default`) and load the private lab network:
-  ```sh
-  sudo systemctl enable --now libvirtd.service
-  sudo usermod -aG libvirt $USER
-  virsh -c qemu:///system net-autostart default
-  virsh -c qemu:///system net-define ~/dotfiles/vms/lab-isolated.xml
-  virsh -c qemu:///system net-autostart lab-isolated
-  ```
-  To make a VM, open Virtual Machine Manager and either install from an ISO or pick **Import existing disk image** for a ready-made disk (e.g. Kali's QEMU image from kali.org). Before finishing, tick **Customize configuration** to add a second network card on `lab-isolated` if the VM should be on the lab network.
+- **LaTeX** comes from pacman (the `texlive-*` packages in `pacman.txt`, about 450 MB): pdflatex, lualatex, xelatex, the common LaTeX packages and `latexmk` for vimtex. For absolutely everything: `sudo pacman -S texlive`.
+- **C/C++ completion** uses the system `clangd` from the `clang` package, so it updates with the system.
+- Keep coc.nvim up to date (`:PlugUpdate coc.nvim`): old versions leave their pop-up boxes stuck on screen with newer Neovim.
+- To make a VM, open Virtual Machine Manager and either install from an ISO or pick **Import existing disk image** for a ready-made disk. Before finishing, tick **Customize configuration** to add a second network card on `lab-isolated` if the VM should be on the lab network. Keep VM disks under `/home` (the big partition).
 - Restart pieces after edits: `pkill dunst` (it restarts itself on the next notification), Super+Shift+R for the bar.
 
 ---

@@ -26,11 +26,6 @@ export FZF_DEFAULT_OPTS='--height 50%'
 
 source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
 
-# latex stuff
-export PATH=/usr/local/texlive/2024/bin/x86_64-linux:$PATH
-export MANPATH=/usr/local/texlive/2024/texmf-dist/doc/man:$MANPATH
-export INFOPATH=/usr/local/texlive/2024/texmf-dist/doc/info:$INFOPATH
-
 # aliases
 alias clear="clear && fet.sh"
 

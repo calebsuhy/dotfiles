@@ -33,7 +33,7 @@ The folders mirror where the files live on the computer:
 | `.config/hypr/hyprland.lua` | Hyprland's main settings: monitor, look, animations, window rules, scratchpads, autostart |
 | `.config/hypr/keybinds.lua` | All keyboard shortcuts (table below) |
 | `.config/hypr/hyprlock.conf` | Lock screen look |
-| `.config/hypr/hypridle.conf` + `autolock-warning.sh` | Locks after 5 minutes idle, with a warning popup 30 s before |
+| `.config/hypr/hypridle.conf` + `autolock-warning.sh` | Locks after 15 minutes idle, with a warning popup 30 s before |
 | `.config/hypr/hyprpaper.conf` | Wallpaper (`~/Pictures/wallpaper.jpg`) |
 | `.config/hypr/now-playing.sh` | Song line shown on the lock screen |
 | `.config/waybar/` | The bar: `config.jsonc` (what's on it), `style.css` (how it looks), `scripts/` (every module and menu) |

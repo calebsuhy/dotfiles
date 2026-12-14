@@ -13,7 +13,7 @@ hl.on("hyprland.start", function()
     -- Set background
     hl.exec_cmd("hyprpaper")
 
-    -- Set the autolocker (locks after 5 minutes idle; see hypridle.conf)
+    -- Set the autolocker (locks after 15 minutes idle; see hypridle.conf)
     hl.exec_cmd("hypridle")
 
     -- Password prompts for apps that ask for admin rights
@@ -224,15 +224,40 @@ local scratch_home = {
 -- (Hyprland 0.57 replaced the old on_created_empty workspace rule with this
 -- "workspace created" handler: when a scratchpad's workspace appears with
 -- nothing in it, start its window there.)
+-- If the scratchpad's window still exists somewhere else, because it was sent
+-- to a normal workspace by mistake (Super+Shift+number), Super+S / Super+C
+-- bring that window back instead of starting a second one.
 local scratch_programs = {
-    ["special:term"]   = "alacritty --class scratch_term",
-    ["special:claude"] = [[alacritty --class scratch_claude -e zsh -c 'claude; exec zsh']],
+    ["special:term"]   = { class = "scratch_term",
+                           cmd = "alacritty --class scratch_term" },
+    ["special:claude"] = { class = "scratch_claude",
+                           cmd = [[alacritty --class scratch_claude -e zsh -c 'claude; exec zsh']] },
 }
+-- Put a scratchpad window back at its home size and place in the centre
+local function send_scratch_home(window)
+    local home = scratch_home[window.class]
+    local target = "address:" .. window.address
+    hl.dispatch(hl.dsp.window.resize({ window = target,
+        x = home.size[1], y = home.size[2], relative = false }))
+    hl.dispatch(hl.dsp.window.move({ window = target,
+        x = home.at[1], y = home.at[2], relative = false }))
+end
 hl.on("workspace.created", function(workspace)
-    local program = scratch_programs[workspace.name]
-    if program and workspace.is_empty then
-        hl.exec_cmd(program, { workspace = workspace.name })
+    local scratch = scratch_programs[workspace.name]
+    if not (scratch and workspace.is_empty) then
+        return
     end
+    for _, window in ipairs(hl.get_windows()) do
+        if window.class == scratch.class then
+            local target = "address:" .. window.address
+            hl.dispatch(hl.dsp.window.move({ window = target,
+                workspace = workspace.name, follow = false }))
+            send_scratch_home(window)
+            hl.dispatch(hl.dsp.focus({ window = target }))
+            return
+        end
+    end
+    hl.exec_cmd(scratch.cmd, { workspace = workspace.name })
 end)
 for class, home in pairs(scratch_home) do
     hl.window_rule({
@@ -260,13 +285,9 @@ hl.on("workspace.special_active", function(workspace)
         return -- a scratchpad was hidden
     end
     for _, window in ipairs(hl.get_windows()) do
-        local home = scratch_home[window.class]
-        if home and window.workspace and window.workspace.name == workspace.name then
-            local target = "address:" .. window.address
-            hl.dispatch(hl.dsp.window.resize({ window = target,
-                x = home.size[1], y = home.size[2], relative = false }))
-            hl.dispatch(hl.dsp.window.move({ window = target,
-                x = home.at[1], y = home.at[2], relative = false }))
+        if scratch_home[window.class] and window.workspace
+                and window.workspace.name == workspace.name then
+            send_scratch_home(window)
         end
     end
 end)

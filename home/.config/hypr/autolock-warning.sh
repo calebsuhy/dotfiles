@@ -1,6 +1,6 @@
 #!/bin/sh
 # Autolock warning (hypridle.conf): "show" pops up "Locking in 30 seconds"
-# when you've been idle 4.5 minutes; "hide" takes it away again as soon as
+# when you've been idle 14.5 minutes; "hide" takes it away again as soon as
 # you move the mouse or press a key. The popup's number is kept in a file so
 # "hide" closes exactly that popup. Lives in its own file because hypridle's
 # config reads $ as its own variables.

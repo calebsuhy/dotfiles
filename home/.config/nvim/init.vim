@@ -5,7 +5,7 @@ call plug#begin()
 Plug 'scrooloose/nerdcommenter' " quickly comment out lines of code with <leader><cc> or <leader><cs> (use <leader><cu> to undo)
 Plug 'neoclide/coc.nvim', {'branch': 'release'} " coc autocomplete engine
 Plug 'jiangmiao/auto-pairs' " autocompletes () {} and []
-Plug 'phaazon/hop.nvim' " better easymotion
+Plug 'smoka7/hop.nvim' " better easymotion (phaazon/hop.nvim was deleted; this is the maintained fork)
 Plug 'junegunn/fzf', { 'do': { -> fzf#install() } } " see below
 Plug 'junegunn/fzf.vim' " enables fzf search within vim with <CTRL-p>
 Plug 'preservim/nerdtree' " file tree access with <CTRL-n>

@@ -34,3 +34,4 @@ alias clear="clear && fet.sh"
 
 # execute on startup
 fet.sh
+export PATH=/opt/cuda/bin:$PATH

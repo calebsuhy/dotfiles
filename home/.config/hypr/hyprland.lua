@@ -65,6 +65,10 @@ hl.config({
         gaps_in  = 12,
         gaps_out = 24,
 
+        -- Resize windows by dragging their edges with the left mouse button
+        -- (Super + right-drag still works anywhere inside a window)
+        resize_on_border = true,
+
         -- Split windows in two like bspwm (each new window halves the
         -- focused one)
         layout = "dwindle",

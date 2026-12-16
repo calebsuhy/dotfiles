@@ -123,6 +123,7 @@ Virtual machines run with QEMU/KVM, managed by libvirt (a background service tha
 | Super + Shift + 1-0 | Send window to workspace 1-10 |
 | Super + T / Super + Shift + T / Super + F | Tiled / floating / fullscreen |
 | Super + left-drag / right-drag | Move / resize a window with the mouse |
+| Left-drag a window edge | Resize a window (no Super needed) |
 | Mouse thumb button | In terminals: taps Space (Claude Code voice input). Elsewhere it's still "back" |
 
 Caps Lock acts as Escape. Key repeat: 175 ms delay, 60 per second.

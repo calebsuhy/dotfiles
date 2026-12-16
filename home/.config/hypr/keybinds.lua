@@ -94,6 +94,21 @@ for key, size in pairs({ H = { -20, 0 }, J = { 0, -20 }, K = { 0, -20 }, L = { -
         hl.dsp.window.resize({ x = size[1], y = size[2], relative = true }),
         { repeating = true })
 end
+-- Reset resized windows (think "make equal"): on a tiled window, evens out
+-- all the tiled windows on the workspace; a floating one goes back to its
+-- default size in the centre (both functions are in hyprland.lua). Does
+-- nothing in fullscreen.
+hl.bind("SUPER + equal", function()
+    local window = hl.get_active_window()
+    if not window or (window.fullscreen or 0) ~= 0 then
+        return
+    end
+    if window.floating then
+        reset_floating(window)
+    elseif window.workspace then
+        equalize_tiled(window.workspace.name)
+    end
+end)
 -- Move a floating window
 for key, step in pairs({ left = { -20, 0 }, down = { 0, 20 }, up = { 0, -20 }, right = { 20, 0 } }) do
     hl.bind("SUPER + " .. key,

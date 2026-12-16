@@ -246,6 +246,110 @@ local function send_scratch_home(window)
     hl.dispatch(hl.dsp.window.move({ window = target,
         x = home.at[1], y = home.at[2], relative = false }))
 end
+-- Put a floating window back to a default size: scratchpads to their home
+-- spot, anything else to 60% of the screen, centred. Global (no "local") so
+-- the Super+= key in keybinds.lua can use it.
+function reset_floating(window)
+    if scratch_home[window.class] then
+        send_scratch_home(window)
+        return
+    end
+    local monitor = window.monitor
+    if not monitor then
+        return
+    end
+    local screen_w, screen_h = monitor.width / monitor.scale, monitor.height / monitor.scale
+    local w, h = math.floor(screen_w * 0.6), math.floor(screen_h * 0.6)
+    local target = "address:" .. window.address
+    hl.dispatch(hl.dsp.window.resize({ window = target, x = w, y = h, relative = false }))
+    hl.dispatch(hl.dsp.window.move({ window = target,
+        x = math.floor(monitor.x + (screen_w - w) / 2),
+        y = math.floor(monitor.y + (screen_h - h) / 2), relative = false }))
+end
+-- Even out all the tiled windows on a workspace (also for Super+=): columns
+-- side by side get equal widths, rows on top of each other equal heights, so
+-- four windows in the corners become four equal quarters. Hyprland's own
+-- "splitratio" only resets the one split the focused window belongs to.
+-- First work out the grid from where the windows are: cut the area into
+-- columns (or else rows) wherever a gap runs all the way through, share the
+-- space equally, then do the same inside each piece.
+local function plan_sizes(windows, area, plan)
+    for _, axis in ipairs({ { "x", "w" }, { "y", "h" } }) do
+        local pos, len = axis[1], axis[2]
+        table.sort(windows, function(a, b) return a[pos] < b[pos] end)
+        local parts, reach = {}, nil
+        for _, window in ipairs(windows) do
+            if not reach or window[pos] >= reach then
+                parts[#parts + 1] = {}
+            end
+            table.insert(parts[#parts], window)
+            reach = math.max(reach or window[pos], window[pos] + window[len])
+        end
+        if #parts > 1 then
+            local share = (area[len] - area.gap * (#parts - 1)) / #parts
+            for _, part in ipairs(parts) do
+                local piece = { w = area.w, h = area.h, gap = area.gap }
+                piece[len] = share
+                plan_sizes(part, piece, plan)
+            end
+            return
+        end
+    end
+    for _, window in ipairs(windows) do
+        plan[window.address] = { x = area.w, y = area.h }
+    end
+end
+function equalize_tiled(workspace_name)
+    local windows, left, top, right, bottom = {}, math.huge, math.huge, 0, 0
+    for _, window in ipairs(hl.get_windows()) do
+        if not window.floating and not window.hidden and window.workspace
+                and window.workspace.name == workspace_name then
+            local at, size = window.at, window.size
+            windows[#windows + 1] = { address = window.address, object = window,
+                x = at.x, y = at.y, w = size.x, h = size.y }
+            left, top = math.min(left, at.x), math.min(top, at.y)
+            right  = math.max(right, at.x + size.x)
+            bottom = math.max(bottom, at.y + size.y)
+        end
+    end
+    if #windows < 2 then
+        return
+    end
+    local plan = {}
+    -- 28 = the 24px gap between two windows plus their 2px borders
+    plan_sizes(windows, { w = right - left, h = bottom - top, gap = 28 }, plan)
+    -- Then nudge each window to its planned size. Resizing one moves its
+    -- neighbours too, so go round until nothing is off (usually 2-3 rounds).
+    -- A positive nudge grows a left/top window but shrinks a right/bottom
+    -- one; if it went the wrong way, nudge back twice as far.
+    for _ = 1, 12 do
+        local settled = true
+        for _, window in ipairs(windows) do
+            for _, axis in ipairs({ "x", "y" }) do
+                local function off()
+                    return plan[window.address][axis] - window.object.size[axis]
+                end
+                local function nudge(amount)
+                    hl.dispatch(hl.dsp.window.resize({
+                        window = "address:" .. window.address, relative = true,
+                        x = axis == "x" and amount or 0,
+                        y = axis == "y" and amount or 0 }))
+                end
+                local before = off()
+                if math.abs(before) > 1 then
+                    settled = false
+                    nudge(before)
+                    if math.abs(off()) > math.abs(before) then
+                        nudge(-2 * before)
+                    end
+                end
+            end
+        end
+        if settled then
+            break
+        end
+    end
+end
 hl.on("workspace.created", function(workspace)
     local scratch = scratch_programs[workspace.name]
     if not (scratch and workspace.is_empty) then

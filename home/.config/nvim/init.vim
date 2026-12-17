@@ -56,6 +56,10 @@ let mapleader="," " remaps leader key from \ to ,
 " press <leader><space> to get rid of highlights post-search
 nnoremap <leader><space> :nohlsearch<CR>
 
+" ,w then a direction (h/j/k/l or an arrow) moves between split panes
+" (,w stands in for Ctrl+w, so ,wv ,ws ,wq ,w= etc. work too)
+nnoremap <leader>w <C-w>
+
 " tab settings
 set tabstop=4 " vim reads tab characters as 4 columns
 set softtabstop=4 " pressing <TAB> inserts 4 columns
